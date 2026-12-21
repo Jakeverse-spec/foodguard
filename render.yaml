@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: foodguard
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /health
+    disk:
+      name: foodguard-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DB_PATH
+        value: /data/health_app.db
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: DAILY_AI_LIMIT
+        value: "25"

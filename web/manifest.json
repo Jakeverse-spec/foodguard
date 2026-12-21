@@ -1,0 +1,17 @@
+{
+  "name": "FoodGuard — Allergy & Performance Nutrition",
+  "short_name": "FoodGuard",
+  "description": "Scan food and grocery barcodes for allergens, calculate safe sugar portions, and carry an offline Medical Chef Card.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#141413",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#141413" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>FoodGuard</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="apple-touch-icon" href="/static/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Auth Gate -->
+  <div id="auth-view" class="auth-view">
+    <div class="auth-split">
+      <div class="auth-editorial">
+        <div class="wordmark">FoodGuard</div>
+        <h1 class="auth-headline">Know what is on your plate before you eat.</h1>
+        <p class="auth-copy">
+          Verify packaged barcodes and restaurant menus for hidden allergens, keep daily sugar inside your target, and carry an offline emergency chef card.
+        </p>
+        <div class="auth-rule-list">
+          <div class="auth-rule-item">
+            <span class="rule-key">Barcodes</span>
+            <span class="rule-val">Free official label checks via Open Food Facts with exact sugar grams</span>
+          </div>
+          <div class="auth-rule-item">
+            <span class="rule-key">Menus &amp; Plates</span>
+            <span class="rule-val">Photo or text checks with Safe Performance Portions &amp; Safe Swaps</span>
+          </div>
+          <div class="auth-rule-item">
+            <span class="rule-key">Chef Card</span>
+            <span class="rule-val">Offline-cached emergency card, PNG lock-screen export &amp; live translation</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-form-pane">
+        <form id="login-form" class="auth-form" autocomplete="on">
+          <h2 class="auth-form-title">Sign in</h2>
+          <p class="auth-form-note">Use an existing username or pick a new one to create a secure profile.</p>
+
+          <label class="field">
+            <span class="field-label">Username</span>
+            <input type="text" id="login-username" name="username" required autocomplete="username" placeholder="jonel" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Password</span>
+            <input type="password" id="login-password" name="password" required autocomplete="current-password" placeholder="Enter password" />
+          </label>
+
+          <div id="login-error" class="inline-error" hidden></div>
+
+          <button type="submit" id="login-submit" class="btn-solid btn-full">Continue</button>
+          <p class="auth-legal">AI estimates can miss hidden cross-contact. Always confirm ingredients directly for severe allergies.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="app-shell" class="app-shell" hidden>
+    <!-- Left Navigation Rail -->
+    <aside class="nav-rail" aria-label="Workspace navigation">
+      <div class="rail-top">
+        <div class="wordmark">FoodGuard</div>
+        <nav class="rail-nav">
+          <button type="button" class="rail-link is-active" data-view="scanner">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" />
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>Scanner</span>
+          </button>
+
+          <button type="button" class="rail-link" data-view="chef">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <line x1="7" y1="10" x2="17" y2="10" />
+              <line x1="7" y1="14" x2="13" y2="14" />
+            </svg>
+            <span>Chef Card</span>
+          </button>
+
+          <button type="button" class="rail-link" data-view="coach">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.5 6.5h11" /><path d="M6.5 17.5h11" />
+              <path d="M4 9v6" /><path d="M20 9v6" /><path d="M12 6.5v11" />
+            </svg>
+            <span>Coach</span>
+          </button>
+
+          <button type="button" class="rail-link" data-view="trends">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            <span>Trends</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="rail-bottom">
+        <div class="rail-quota tabular" id="rail-quota">0 / 25 AI checks today</div>
+        <button type="button" id="open-profile-btn" class="profile-trigger">
+          <span class="profile-trigger-name" id="rail-user-name">Guest</span>
+          <span class="profile-trigger-meta" id="rail-user-meta">Profile &amp; allergies</span>
+        </button>
+        <button type="button" id="logout-btn" class="rail-signout">Sign out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="workspace">
+      <!-- Offline Notice -->
+      <div id="offline-banner" class="notice-strip notice-strip--warn" hidden>
+        <span>Offline mode — showing your cached Medical Chef Card.</span>
+      </div>
+
+      <!-- First-Use Safety Notice -->
+      <div id="safety-notice" class="notice-strip" hidden>
+        <span>Safety reminder: AI estimates can miss hidden cross-contact. Always verify package labels and inform restaurant staff.</span>
+        <button type="button" id="dismiss-safety-btn" class="text-action">Understood</button>
+      </div>
+
+      <!-- Persistent Minimal Sugar & Safety Strip -->
+      <header class="instrument-bar">
+        <div class="sugar-readout">
+          <div class="sugar-figure tabular">
+            <span id="bar-sugar-used">0g</span>
+            <span class="sugar-denom" id="bar-sugar-limit">/ 50g</span>
+          </div>
+          <div class="sugar-bar-wrap">
+            <div class="sugar-bar-track">
+              <div class="sugar-bar-fill" id="bar-sugar-fill" style="width: 0%;"></div>
+            </div>
+            <div class="sugar-bar-caption">
+              <span id="bar-sugar-status">50g remaining today</span>
+              <span id="bar-sport-label">Custom</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="allergen-strip">
+          <span class="allergen-strip-label">Avoiding</span>
+          <div class="allergen-strip-items" id="bar-allergens">None</div>
+          <button type="button" id="edit-safety-btn" class="text-action">Edit</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: SCANNER -->
+      <section class="view is-active" id="view-scanner">
+        <div class="scanner-command">
+          <div class="mode-switcher" role="tablist" aria-label="Scanner mode">
+            <button type="button" class="mode-btn is-active" role="tab" aria-selected="true" data-mode="single">Food check</button>
+            <button type="button" class="mode-btn" role="tab" aria-selected="false" data-mode="barcode">Barcode <span class="mode-tag">Free</span></button>
+            <button type="button" class="mode-btn" role="tab" aria-selected="false" data-mode="menu">Menu scan</button>
+          </div>
+
+          <!-- Single Dish & Menu Command Bar -->
+          <form id="text-scan-form" class="command-bar">
+            <input
+              type="text"
+              id="food-search-input"
+              class="command-input"
+              placeholder="Type any food or dish (e.g. Oreo, Pad Thai, Greek yogurt)..."
+              autocomplete="off"
+            />
+            <div class="command-actions">
+              <button type="button" id="open-camera-btn" class="btn-ghost" title="Open camera">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+                <span>Camera</span>
+              </button>
+              <button type="button" id="upload-photo-btn" class="btn-ghost" title="Upload food or menu photo">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>Photo</span>
+              </button>
+              <input type="file" id="photo-upload-input" accept="image/*" hidden />
+              <button type="submit" id="analyze-submit-btn" class="btn-solid">Check</button>
+            </div>
+          </form>
+
+          <!-- Barcode Command Bar (hidden unless Barcode mode selected) -->
+          <form id="barcode-form" class="command-bar" hidden>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="barcode-input"
+              class="command-input tabular"
+              placeholder="Enter grocery UPC / EAN barcode (e.g. 044000032029 for Oreos)..."
+              autocomplete="off"
+            />
+            <div class="command-actions">
+              <button type="button" id="scan-barcode-cam-btn" class="btn-ghost" title="Scan barcode with camera">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 5v14" /><path d="M8 5v14" /><path d="M12 5v14" />
+                  <path d="M17 5v14" /><path d="M21 5v14" />
+                </svg>
+                <span>Live scan</span>
+              </button>
+              <button type="submit" id="barcode-submit-btn" class="btn-solid">Lookup</button>
+            </div>
+          </form>
+
+          <!-- Live Camera / Barcode Viewfinder -->
+          <div id="camera-panel" class="camera-panel" hidden>
+            <video id="camera-video" autoplay playsinline></video>
+            <canvas id="camera-canvas" hidden></canvas>
+            <div class="camera-controls">
+              <button type="button" id="capture-photo-btn" class="btn-solid">Capture &amp; check</button>
+              <span id="barcode-scan-status" class="camera-status" hidden>Point camera at barcode...</span>
+              <button type="button" id="close-camera-btn" class="btn-ghost">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="scanner-split">
+          <!-- Left: Analysis Readout -->
+          <div class="analysis-pane">
+            <div id="analysis-loading" class="loading-row" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="analysis-loading-text">Checking ingredients, sugar content, and portion limits...</span>
+            </div>
+
+            <div id="analysis-empty" class="idle-prompt">
+              <p class="idle-heading" id="idle-heading">Check a meal before eating</p>
+              <p class="idle-sub" id="idle-sub">Type an item above, snap a photo, or try one of these quick checks:</p>
+              <div class="quick-checks" id="quick-checks-single">
+                <button type="button" class="quick-check-btn" data-food="Oreo cookies">Oreo cookies</button>
+                <button type="button" class="quick-check-btn" data-food="Shrimp Pad Thai">Shrimp Pad Thai</button>
+                <button type="button" class="quick-check-btn" data-food="Almond granola bar">Almond granola bar</button>
+                <button type="button" class="quick-check-btn" data-food="Grilled chicken rice bowl">Grilled chicken rice bowl</button>
+              </div>
+              <div class="quick-checks" id="quick-checks-barcode" hidden>
+                <button type="button" class="quick-check-btn barcode-sample-btn" data-barcode="044000032029">Oreo Original (044000032029)</button>
+                <button type="button" class="quick-check-btn barcode-sample-btn" data-barcode="3017620422003">Nutella (3017620422003)</button>
+                <button type="button" class="quick-check-btn barcode-sample-btn" data-barcode="0049000042566">Coca-Cola (0049000042566)</button>
+              </div>
+              <div class="quick-checks" id="quick-checks-menu" hidden>
+                <button type="button" class="quick-check-btn menu-sample-btn" data-menu="Grilled salmon with rice, Shrimp Pad Thai with crushed peanuts, Chicken Caesar wrap, Acai bowl with almond butter, Turkey avocado club">Try sample restaurant menu</button>
+              </div>
+            </div>
+
+            <div id="analysis-result" class="analysis-result" hidden>
+              <div id="analysis-verdict" class="verdict-banner"></div>
+              <div class="analysis-head">
+                <div>
+                  <h2 id="analysis-food-title"></h2>
+                  <span id="analysis-source-note" class="source-note" hidden></span>
+                </div>
+                <span id="analysis-sugar-tag" class="sugar-pill tabular"></span>
+              </div>
+              <div id="analysis-markdown" class="prose"></div>
+            </div>
+          </div>
+
+          <!-- Right: Today's Log -->
+          <aside class="log-pane">
+            <div class="pane-header">
+              <h2 class="pane-title">Today's log</h2>
+              <button type="button" id="clear-today-btn" class="text-action" hidden>Clear day</button>
+            </div>
+            <div id="daily-log-list" class="log-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MEDICAL CHEF CARD -->
+      <section class="view" id="view-chef" hidden>
+        <div class="chef-toolbar">
+          <div>
+            <h1 class="view-title">Medical Chef Card</h1>
+            <p class="view-sub">Cached offline. Show directly to your server or save as a phone lock-screen image.</p>
+          </div>
+          <div class="chef-actions">
+            <select id="chef-lang-select" class="select-clean" aria-label="Translation language">
+              <option value="English">English</option>
+              <option value="Spanish">Spanish</option>
+              <option value="French">French</option>
+              <option value="Japanese">Japanese</option>
+              <option value="German">German</option>
+              <option value="Hindi">Hindi</option>
+            </select>
+            <button type="button" id="translate-card-btn" class="btn-ghost">Translate</button>
+            <button type="button" id="download-card-png-btn" class="btn-ghost">Save PNG</button>
+            <button type="button" id="fullscreen-card-btn" class="btn-solid">Fullscreen</button>
+          </div>
+        </div>
+
+        <div class="chef-card" id="chef-card-surface">
+          <div class="chef-card-band">
+            <div class="chef-band-left">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14" /><path d="M5 12h14" />
+              </svg>
+              <span id="chef-heading">ALLERGY ALERT — ATTENTION CHEF</span>
+            </div>
+            <span class="chef-severity">LIFE-THREATENING</span>
+          </div>
+
+          <div class="chef-card-content">
+            <div class="chef-block">
+              <div class="chef-label">Do not serve anything containing</div>
+              <div id="chef-allergen-display" class="chef-allergen-display">None selected</div>
+            </div>
+
+            <div class="chef-divider"></div>
+
+            <div class="chef-meta-grid">
+              <div>
+                <div class="chef-label">Guest</div>
+                <div id="chef-guest-name" class="chef-guest-val">Guest</div>
+              </div>
+              <div>
+                <div class="chef-label">Kitchen protocol</div>
+                <p id="chef-protocol-text" class="chef-protocol">
+                  I have a severe food allergy to the ingredients listed above. Please use clean utensils, separate prep surfaces, and fresh gloves to prevent any cross-contamination.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: AI COACH -->
+      <section class="view" id="view-coach" hidden>
+        <div class="coach-layout">
+          <div class="coach-sidebar-pane">
+            <h1 class="view-title">Athletic Coach</h1>
+            <p class="view-sub">Synced directly to your food scanner's portion limits and meal grades.</p>
+
+            <label class="field" style="margin-top: 20px;">
+              <span class="field-label">Athletic archetype</span>
+              <select id="archetype-select" class="select-clean select-full">
+                <option value="Custom (Use Chat)">Custom (Use Chat)</option>
+                <option value="Volleyball Player (Vertical Leap, Strength & Agility)">Volleyball Player (Vertical Leap, Strength &amp; Agility)</option>
+                <option value="Basketball Player (Explosive Power & Strength)">Basketball Player (Explosive Power &amp; Strength)</option>
+                <option value="Soccer Player (Endurance & Agility)">Soccer Player (Endurance &amp; Agility)</option>
+                <option value="Distance Runner (Stamina)">Distance Runner (Stamina)</option>
+                <option value="Bodybuilder (Muscle Hypertrophy)">Bodybuilder (Muscle Hypertrophy)</option>
+                <option value="Weight Loss Focus">Weight Loss Focus</option>
+              </select>
+            </label>
+
+            <div id="active-goal-block" class="active-goal-block" hidden>
+              <div class="field-label">Custom synced goal</div>
+              <div id="coach-active-goal" class="active-goal-val"></div>
+            </div>
+
+            <div id="coach-plan-wrap" class="coach-plan-wrap" hidden>
+              <div class="pane-header">
+                <h3 class="pane-title">Program overview</h3>
+              </div>
+              <div id="coach-plan-body" class="prose prose-compact"></div>
+            </div>
+          </div>
+
+          <div class="coach-chat-pane">
+            <div id="coach-messages" class="chat-stream">
+              <div class="chat-intro">
+                <p class="idle-heading">Adjust training or nutrition anytime</p>
+                <p class="idle-sub">Tell the coach about an injury, tournament schedule, or snack question. Goal changes save automatically.</p>
+                <div class="quick-checks">
+                  <button type="button" class="quick-check-btn coach-prompt-btn" data-prompt="Adjust my current routine for a sore knee while keeping me game-ready.">Sore knee adjustment</button>
+                  <button type="button" class="quick-check-btn coach-prompt-btn" data-prompt="Give me 3 allergy-safe post-practice snacks that stay under 10g of sugar.">Post-practice snacks</button>
+                  <button type="button" class="quick-check-btn coach-prompt-btn" data-prompt="Build a 15-minute pre-game dynamic warm-up for my sport.">15-min warm-up</button>
+                </div>
+              </div>
+            </div>
+
+            <form id="coach-chat-form" class="chat-composer">
+              <input
+                type="text"
+                id="coach-chat-input"
+                placeholder="Ask to modify workouts, meal timing, or recovery..."
+                autocomplete="off"
+              />
+              <button type="submit" id="coach-send-btn" class="btn-solid">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: TRENDS & EXPORT -->
+      <section class="view" id="view-trends" hidden>
+        <div class="chef-toolbar">
+          <div>
+            <h1 class="view-title">Sugar Trends &amp; History</h1>
+            <p class="view-sub">Daily sugar totals compared against your target allowance.</p>
+          </div>
+          <a id="export-csv-link" href="/api/export" class="btn-solid">Export CSV</a>
+        </div>
+
+        <div class="chart-section">
+          <div id="trends-chart" class="trends-chart"></div>
+        </div>
+
+        <div class="history-section">
+          <div class="pane-header">
+            <h2 class="pane-title">Recent log history</h2>
+            <span id="history-summary" class="view-sub tabular"></span>
+          </div>
+          <div id="trends-table-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Profile & Safety Slide-over Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="profile-drawer" class="drawer" aria-label="Profile and allergy settings" hidden>
+    <div class="drawer-header">
+      <h2>Profile &amp; Safety</h2>
+      <button type="button" id="close-drawer-btn" class="btn-ghost btn-icon" aria-label="Close settings">&times;</button>
+    </div>
+
+    <form id="profile-form" class="drawer-form">
+      <div class="drawer-body">
+        <div class="drawer-section">
+          <h3>Personal details</h3>
+          <label class="field">
+            <span class="field-label">Display name</span>
+            <input type="text" id="prof-name" />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Age</span>
+              <input type="number" id="prof-age" min="1" max="120" />
+            </label>
+            <label class="field">
+              <span class="field-label">Weight (lbs)</span>
+              <input type="number" id="prof-weight" min="1" max="600" />
+            </label>
+          </div>
+          <label class="field">
+            <span class="field-label">Daily sugar limit (grams)</span>
+            <input type="number" id="prof-sugar" min="1" max="300" />
+          </label>
+        </div>
+
+        <div class="drawer-section">
+          <h3>Tracked allergens</h3>
+          <div class="allergen-toggle-grid" id="common-allergen-toggles">
+            <button type="button" class="toggle-chip" data-allergen="Peanuts">Peanuts</button>
+            <button type="button" class="toggle-chip" data-allergen="Tree Nuts">Tree Nuts</button>
+            <button type="button" class="toggle-chip" data-allergen="Dairy">Dairy</button>
+            <button type="button" class="toggle-chip" data-allergen="Gluten">Gluten</button>
+            <button type="button" class="toggle-chip" data-allergen="Soy">Soy</button>
+            <button type="button" class="toggle-chip" data-allergen="Shellfish">Shellfish</button>
+          </div>
+          <label class="field" style="margin-top: 14px;">
+            <span class="field-label">Custom allergies (comma-separated)</span>
+            <input type="text" id="prof-custom-allergies" placeholder="e.g. sesame, kiwi, strawberries" />
+          </label>
+        </div>
+
+        <div class="drawer-section">
+          <h3>Travel Mode</h3>
+          <label class="checkbox-row">
+            <input type="checkbox" id="prof-travel-mode" />
+            <span>Include translated warnings in food scans</span>
+          </label>
+          <label class="field" style="margin-top: 10px;">
+            <span class="field-label">Travel language (syncs with Chef Card)</span>
+            <select id="prof-travel-lang" class="select-clean select-full">
+              <option value="Spanish">Spanish</option>
+              <option value="French">French</option>
+              <option value="Japanese">Japanese</option>
+              <option value="German">German</option>
+              <option value="Hindi">Hindi</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="submit" id="save-profile-btn" class="btn-solid btn-full">Save changes</button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Fullscreen Chef Card Overlay -->
+  <div id="fullscreen-overlay" class="fullscreen-overlay" hidden>
+    <button type="button" id="exit-fullscreen-btn" class="exit-fullscreen">Exit fullscreen</button>
+    <div id="fullscreen-card-mount" class="fullscreen-card-mount"></div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
